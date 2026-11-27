@@ -1,0 +1,30 @@
+name: integration
+on:
+  push:
+    branches: [main]
+  pull_request:
+env:
+  CARGO_TERM_COLOR: always
+  DATABASE_URL: postgres://clip:clip@localhost:5432/clip_factory
+  SQLX_OFFLINE: 'true'
+jobs:
+  integration:
+    runs-on: ubuntu-22.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: clip
+          POSTGRES_PASSWORD: clip
+          POSTGRES_DB: clip_factory
+        ports: [5432:5432]
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo install sqlx-cli --no-default-features --features rustls,postgres --locked
+      - run: cargo run -p clip-storage --bin clip-migrate
+      - run: cargo test --workspace
+      - run: cargo build --bin clip-api
+      - run: timeout 2 ./target/debug/clip-api || true

@@ -1,0 +1,40 @@
+# Rust
+/target/
+**/target/
+**/*.rs.bk
+Cargo.lock.bak
+
+# Node / Web
+**/node_modules/
+**/dist/
+**/.vite/
+**/coverage/
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/
+
+# Python
+workers/transcription-python/.venv/
+**/__pycache__/
+**/*.pyc
+
+# Env / secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+secrets/
+!**/.env.example
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Logs / runtime
+*.log
+logs/
+exports/
+storage/
+proxy-cache/
+render-tmp/

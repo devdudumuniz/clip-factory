@@ -1,0 +1,102 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/domain",
+    "crates/contracts",
+    "crates/application",
+    "crates/storage",
+    "crates/jobs",
+    "crates/telemetry",
+    "crates/secrets",
+    "crates/infrastructure",
+    "crates/media",
+    "crates/transcription",
+    "crates/ai",
+    "crates/publishing",
+    "services/api",
+    "services/worker",
+    "services/scheduler",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.78"
+license = "AGPL-3.0-or-later"
+repository = "https://github.com/devdudumuniz/clip-factory"
+authors = ["Clip Factory Engineering <eng@clip-factory.local>"]
+
+[workspace.dependencies]
+tokio = { version = "1.41", features = ["full"] }
+tokio-util = { version = "0.7", features = ["io"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+futures = "0.3"
+async-trait = "0.1"
+axum = { version = "0.7", features = ["macros", "ws", "multipart"] }
+tower = { version = "0.5", features = ["util", "timeout"] }
+tower-http = { version = "0.6", features = ["trace", "cors", "compression-gzip", "limit", "fs"] }
+hyper = "1.5"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde_yaml = "0.9"
+utoipa = { version = "5.2", features = ["axum_extras", "chrono", "uuid"] }
+utoipa-swagger-ui = { version = "7", features = ["axum"] }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio-rustls", "postgres", "uuid", "chrono", "json", "macros", "migrate"] }
+uuid = { version = "1.11", features = ["v4", "v7", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+time = { version = "0.3", features = ["serde", "serde-human-readable"] }
+base64 = "0.22"
+hex = "0.4"
+url = { version = "2.5", features = ["serde"] }
+thiserror = "2.0"
+anyhow = "1.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json", "fmt"] }
+metrics = "0.23"
+metrics-exporter-prometheus = { version = "0.15", default-features = false }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "stream", "gzip"] }
+sha2 = "0.10"
+blake3 = "1.5"
+argon2 = "0.5"
+ring = "0.17"
+zeroize = { version = "1.8", features = ["derive"] }
+secrecy = { version = "0.10", features = ["serde"] }
+figment = { version = "0.10", features = ["env", "yaml", "toml"] }
+dotenvy = "0.15"
+which = "7.0"
+bytes = "1.8"
+
+clip-domain = { path = "crates/domain" }
+clip-contracts = { path = "crates/contracts" }
+clip-application = { path = "crates/application" }
+clip-storage = { path = "crates/storage" }
+clip-jobs = { path = "crates/jobs" }
+clip-telemetry = { path = "crates/telemetry" }
+clip-secrets = { path = "crates/secrets" }
+clip-infrastructure = { path = "crates/infrastructure" }
+clip-media = { path = "crates/media" }
+clip-transcription = { path = "crates/transcription" }
+clip-ai = { path = "crates/ai" }
+clip-publishing = { path = "crates/publishing" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"
+
+[profile.dev]
+opt-level = 0
+debug = 1
+
+[workspace.lints.clippy]
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+must_use_candidate = "allow"
+doc_markdown = "allow"
+needless_pass_by_value = "allow"
+should_implement_trait = "allow"
+new_without_default = "allow"
+module_name_repetitions = "allow"
+type_complexity = "allow"

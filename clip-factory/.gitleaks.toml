@@ -1,0 +1,6 @@
+title = "gitleaks config"
+[extend]
+useDefault = true
+[[allowlists]]
+description = "Allow .env.example"
+paths = ['''.env.example$''']

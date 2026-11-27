@@ -1,0 +1,19 @@
+{
+  "productName": "Clip Factory",
+  "version": "0.1.0",
+  "identifier": "com.clipfactory.app",
+  "build": {
+    "frontendDist": "../web/dist",
+    "devUrl": "http://localhost:5173"
+  },
+  "app": {
+    "windows": [{ "title": "Clip Factory", "width": 1280, "height": 800 }],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' http://127.0.0.1:8080",
+      "dangerousDisableFileProtocol": false
+    }
+  },
+  "bundle": {
+    "targets": ["deb", "appimage", "msi", "app"]
+  }
+}

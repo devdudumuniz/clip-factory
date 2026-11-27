@@ -1,0 +1,176 @@
+// Clip Factory — Prisma schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Workspace {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  projects  Project[]
+  media     MediaSource[]
+  jobs      JobQueue[]
+  clips     Clip[]
+  publications PublicationPlan[]
+  auditEvents AuditEvent[]
+  settings  Settings?
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  workspaceId String
+  name        String
+  description String?
+  stage       String   @default("draft")
+  deleted     Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+  media       MediaSource[]
+}
+
+model MediaSource {
+  id            String   @id @default(cuid())
+  workspaceId   String
+  projectId     String
+  originKind    String
+  originValue   String?
+  storageMode   String
+  stage         String   @default("source_registered")
+  logicalPath   String
+  originalPath  String
+  durationMs    Int?
+  width         Int?
+  height        Int?
+  hasAudio      Boolean?
+  hasVideo      Boolean?
+  videoCodec    String?
+  audioCodec    String?
+  container     String?
+  fileSize      Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  workspace     Workspace @relation(fields: [workspaceId], references: [id])
+  project       Project   @relation(fields: [projectId], references: [id])
+  assets        MediaAsset[]
+  candidates    ClipCandidate[]
+}
+
+model MediaAsset {
+  id            String   @id @default(cuid())
+  mediaSourceId String
+  kind          String
+  relativePath  String
+  sizeBytes     Int
+  checksum      String?
+  createdAt     DateTime @default(now())
+  source        MediaSource @relation(fields: [mediaSourceId], references: [id])
+}
+
+model ClipCandidate {
+  id              String   @id @default(cuid())
+  mediaSourceId   String
+  startMs         Int
+  endMs           Int
+  topic           String?
+  hook            String?
+  reason          String?
+  hookScore       Int      @default(0)
+  clarityScore    Int      @default(0)
+  emotionScore    Int      @default(0)
+  noveltyScore    Int      @default(0)
+  standaloneScore Int      @default(0)
+  riskScore       Int      @default(0)
+  approved        Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  source          MediaSource @relation(fields: [mediaSourceId], references: [id])
+}
+
+model Clip {
+  id            String   @id @default(cuid())
+  workspaceId   String
+  mediaSourceId String?
+  title         String
+  status        String   @default("draft")
+  renderPath    String?
+  durationMs    Int?
+  thumbnailPath String?
+  editOperations String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  workspace     Workspace @relation(fields: [workspaceId], references: [id])
+  publications  PublicationItem[]
+}
+
+model JobQueue {
+  id              String   @id @default(cuid())
+  workspaceId     String
+  type            String
+  status          String   @default("pending")
+  priority        Int      @default(5)
+  payload         String
+  attemptCount    Int      @default(0)
+  maxAttempts     Int      @default(5)
+  workerId        String?
+  lastError       String?
+  correlationId   String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  completedAt     DateTime?
+  workspace       Workspace @relation(fields: [workspaceId], references: [id])
+}
+
+model PublicationPlan {
+  id          String   @id @default(cuid())
+  workspaceId String
+  name        String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+  items       PublicationItem[]
+}
+
+model PublicationItem {
+  id            String   @id @default(cuid())
+  planId        String
+  clipId        String?
+  platform      String
+  state         String   @default("draft")
+  title         String?
+  description   String?
+  hashtags      String?
+  scheduledFor  DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  plan          PublicationPlan @relation(fields: [planId], references: [id])
+  clip          Clip?           @relation(fields: [clipId], references: [id])
+}
+
+model AuditEvent {
+  id          String   @id @default(cuid())
+  workspaceId String
+  action      String
+  subjectKind String
+  subjectId   String
+  payload     String?
+  createdAt   DateTime @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+}
+
+model Settings {
+  id                 String  @id @default(cuid())
+  workspaceId        String  @unique
+  aiProvider         String  @default("local")
+  aiRouting          String?
+  allowRemoteAi      Boolean @default(false)
+  defaultRenderProfile String @default("vertical_1080x1920")
+  timezone           String  @default("America/Sao_Paulo")
+  workspace          Workspace @relation(fields: [workspaceId], references: [id])
+}
